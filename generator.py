@@ -3,13 +3,14 @@ generator.py — Text generation with multiple decoding strategies
 """
 
 import torch
-from models import tokenizers, models
+
+from models import models, tokenizers
 
 
 def generate(
     model_key: str,
     prompt: str,
-    strategy: str      = "greedy",
+    strategy: str = "greedy",
     temperature: float = 1.0,
     max_new_tokens: int = 100,
 ) -> str:
@@ -26,8 +27,7 @@ def generate(
     """
     if model_key not in models:
         raise KeyError(
-            f"Model '{model_key}' not loaded. "
-            f"Available: {list(models.keys())}"
+            f"Model '{model_key}' not loaded. Available: {list(models.keys())}"
         )
 
     tok = tokenizers[model_key]
@@ -38,22 +38,21 @@ def generate(
     gen_args: dict = {
         **enc,
         "max_new_tokens": max_new_tokens,
-        "pad_token_id":   tok.pad_token_id,
+        "pad_token_id": tok.pad_token_id,
     }
 
     if strategy == "greedy":
         gen_args["do_sample"] = False
 
     elif strategy == "top_k":
-        gen_args.update(do_sample=True, top_k=50, temperature=temperature)
+        gen_args.update(do_sample=True, top_k=60, temperature=temperature)
 
     elif strategy == "top_p":
-        gen_args.update(do_sample=True, top_p=0.9, temperature=temperature)
+        gen_args.update(do_sample=True, top_p=0.5, temperature=temperature)
 
     else:
         raise ValueError(
-            f"Unknown strategy '{strategy}'. "
-            "Choose from: 'greedy', 'top_k', 'top_p'."
+            f"Unknown strategy '{strategy}'. Choose from: 'greedy', 'top_k', 'top_p'."
         )
 
     with torch.no_grad():
